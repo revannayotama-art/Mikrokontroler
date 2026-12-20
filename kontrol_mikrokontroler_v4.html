@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:search" content="Halaman web untuk mengontrol mikrokontroler dan komponen elektronik lewat WiFi, Bluetooth BLE, atau USB. Mengirim perintah ke servo, relay, LED, motor, buzzer, OLED, TFT, LCD, dan RGB, serta membaca sensor seperti suhu, jarak, cahaya, tombol, dan gerak. Berjalan di iPhone, Android, Windows, dan Mac sesuai dukungan browser.">
+<title>Kontrol Elektronik via Mikrokontroler</title>
+<style>
+:root{color-scheme:dark;
+  --fg:#e6f7ff;--mut:#7fb3c8;--card:rgba(12,10,28,.82);--bd:rgba(0,240,255,.45);--acc:#00f0ff;--acc2:#ff2bd6;--chip:#1a1036;
+  --page:radial-gradient(circle at 15% 10%,rgba(255,43,214,.28),transparent 42%),radial-gradient(circle at 85% 90%,rgba(0,240,255,.22),transparent 45%),linear-gradient(180deg,#0a0a14,#14081f)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--fg);background:var(--page) fixed;min-height:100vh;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+h1{font-size:24px;margin:8px 0 6px;text-shadow:0 0 10px rgba(0,240,255,.6)}
+h2{font-size:15px;margin:0 0 8px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(80,40,120,.12);backdrop-filter:blur(6px)}
+.card.warna{border-left:6px solid var(--c,var(--acc))}
+button{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer;font-weight:500;transition:transform .08s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:linear-gradient(90deg,#00f0ff,#ff2bd6);color:#0a0a14;border:0;font-weight:700;box-shadow:0 0 14px rgba(0,240,255,.45)}
+button.kecil{padding:6px 10px;font-size:13px}
+button.link{background:none;border:0;color:var(--acc);padding:6px 0;font-weight:600}
+input[type=text],input[type=color]{width:100%;padding:10px;border-radius:12px;border:1px solid var(--bd);background:rgba(0,0,0,.45);color:var(--fg);font:inherit}
+@media (prefers-color-scheme:dark){input[type=text]{background:rgba(0,0,0,.25)}}
+input[type=color]{height:44px;padding:4px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.row>*{flex:1}
+.row.ujung{justify-content:space-between}
+.row.ujung>*{flex:0 0 auto}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+.kartu{text-align:left;display:flex;flex-direction:column;gap:4px;padding:14px;border-left:6px solid var(--c,var(--acc))}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--acc2);padding:2px 8px;border-radius:999px;align-self:flex-start}
+.small{font-size:13px;color:var(--mut)}
+.opsi{width:100%;text-align:left;display:flex;flex-direction:column;gap:4px;margin-bottom:8px;padding:12px}
+.opsi.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc) inset}
+.kartu-dev{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:4px;border-left:6px solid var(--acc2)}
+.banner{font-size:13px;color:var(--fg);background:var(--card)}
+.big{font-size:32px;text-align:center;font-weight:700;margin:6px 0;background:linear-gradient(90deg,#00f0ff,#ff2bd6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nilai{font-size:26px;font-weight:700;text-align:center;margin:6px 0;color:var(--acc)}
+.log{font-family:ui-monospace,monospace;font-size:12px;background:rgba(0,0,0,.06);border-radius:12px;padding:8px;height:160px;overflow:auto;white-space:pre-wrap;margin:0}
+.nav{margin-bottom:4px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);z-index:9999}
+.ikon{font-size:20px;margin-right:6px}
+.chip-tambah{background:var(--c,#a855f7);color:#fff;border:0;font-weight:600;text-align:left}
+</style>
+</head>
+<body>
+
+<div class="card banner" id="banner"></div>
+
+<!-- Layar 1: pilih mikrokontroler -->
+<section id="s-pilih">
+  <h1>⚡ Kontrol Elektronik</h1>
+  <p class="sub">Kendalikan alat elektronik dan sensor lewat mikrokontroler. Pilih board di bawah, lalu lihat koneksi yang didukung.</p>
+  <input type="text" id="cari" placeholder="🔍 Cari mikrokontroler" oninput="renderPilih()" style="margin-bottom:12px">
+  <div id="daftar-mcu" class="grid"></div>
+  <p class="small" style="margin-top:12px">Raspberry Pi dan board RP2040 (termasuk Pico) tidak didukung.</p>
+  <button class="primary wide" id="btn-ke-daftar" onclick="show('daftar')" hidden style="width:100%;margin-top:10px">📋 Perangkat saya</button>
+</section>
+
+<!-- Layar 2: pilih koneksi -->
+<section id="s-koneksi" hidden>
+  <div class="nav"><button class="link" onclick="show('pilih')">← Kembali</button></div>
+  <h1 id="k-judul"></h1>
+  <p class="sub">Pilih cara terhubung. Yang tidak bisa di perangkat ini diberi keterangan.</p>
+  <div id="form-nama" hidden><input type="text" id="nama-board" placeholder="Nama board, misalnya ESP32 Cam"></div>
+  <div id="pilihan-koneksi"></div>
+  <div id="form-ip" hidden><input type="text" id="ip" placeholder="IP ESP, contoh 192.168.1.25"></div>
+  <p class="small" id="info-koneksi"></p>
+  <button class="primary" id="btn-hubung" disabled onclick="hubungkanBaru()" style="width:100%;margin-top:10px">🔌 Hubungkan</button>
+</section>
+
+<!-- Layar 3: daftar perangkat -->
+<section id="s-daftar" hidden>
+  <div class="nav"><button class="link" onclick="show('pilih')">← Tambah mikrokontroler</button></div>
+  <h1>📋 Perangkat saya</h1>
+  <p class="sub">Bisa menghubungkan lebih dari satu mikrokontroler sekaligus.</p>
+  <div id="list-dev"></div>
+</section>
+
+<!-- Layar 4: kontrol satu perangkat -->
+<section id="s-kontrol" hidden>
+  <div class="nav"><button class="link" onclick="show('daftar')">← Semua perangkat</button></div>
+  <h1 id="c-judul"></h1>
+  <p class="small" id="c-status"></p>
+
+  <div class="card">
+    <h2>➕ Tambah alat atau sensor</h2>
+    <div class="grid2" id="c-tambah"></div>
+  </div>
+
+  <div id="c-komp"></div>
+
+  <div class="card">
+    <h2>⌨️ Perintah bebas</h2>
+    <p class="small" style="margin:0 0 8px">Untuk apa pun yang belum ada di daftar. Dikirim sebagai satu baris teks.</p>
+    <div class="row" style="margin-top:0">
+      <input type="text" id="cmd" placeholder="Ketik perintah" onkeydown="if(event.key==='Enter')kirimBebas()">
+      <button class="primary" onclick="kirimBebas()">Kirim</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📜 Log</h2>
+    <pre class="log" id="c-log"></pre>
+  </div>
+</section>
+
+<script>
+// ---------- Data mikrokontroler ----------
+const MCU = [
+  {id:'esp32',    nama:'ESP32',                       koneksi:['wifi','ble','usb'], catatan:'WiFi dan BLE. Bluetooth Classic tidak bisa dari browser.'},
+  {id:'esp32c3',  nama:'ESP32-C3',                    koneksi:['wifi','ble','usb'], catatan:'WiFi dan BLE, board kecil dan murah.'},
+  {id:'esp32s3',  nama:'ESP32-S3',                    koneksi:['wifi','ble','usb'], catatan:'WiFi, BLE, dan USB langsung.'},
+  {id:'esp32s2',  nama:'ESP32-S2',                    koneksi:['wifi','usb'],       catatan:'WiFi dan USB, tanpa Bluetooth.'},
+  {id:'esp32c6',  nama:'ESP32-C6',                    koneksi:['wifi','ble','usb'], catatan:'WiFi, BLE, dan USB.'},
+  {id:'esp32h2',  nama:'ESP32-H2',                    koneksi:['ble','usb'],        catatan:'BLE dan USB, tanpa WiFi.'},
+  {id:'esp8266',  nama:'ESP8266 (NodeMCU, Wemos D1)', koneksi:['wifi','usb'],       catatan:'WiFi saja, tanpa Bluetooth.'},
+  {id:'xiao_esp32', nama:'Seeed XIAO ESP32-C3 / S3 / C6', koneksi:['wifi','ble','usb'], catatan:'Board kecil dengan WiFi dan BLE.'},
+  {id:'feather_esp32', nama:'Adafruit Feather ESP32 V2 / S3', koneksi:['wifi','ble','usb'], catatan:'WiFi, BLE, dan USB.'},
+  {id:'uno_r4',   nama:'Arduino Uno R4 WiFi',         koneksi:['wifi','ble','usb'], catatan:'WiFi, BLE, dan USB.'},
+  {id:'nano_esp32', nama:'Arduino Nano ESP32',        koneksi:['wifi','ble','usb'], catatan:'WiFi, BLE, dan USB.'},
+  {id:'nano33iot',nama:'Arduino Nano 33 IoT',         koneksi:['wifi','ble','usb'], catatan:'WiFi, BLE, dan USB.'},
+  {id:'mkr1010',  nama:'Arduino MKR WiFi 1010',       koneksi:['wifi','usb'],       catatan:'WiFi dan USB, tanpa BLE.'},
+  {id:'nano33ble',nama:'Arduino Nano 33 BLE',         koneksi:['ble','usb'],        catatan:'BLE dan USB, tanpa WiFi.'},
+  {id:'nano33ble_sense', nama:'Arduino Nano 33 BLE Sense', koneksi:['ble','usb'], catatan:'BLE dan USB, tanpa WiFi.'},
+  {id:'microbit', nama:'micro:bit v2',                koneksi:['ble','usb'],        catatan:'BLE dan USB.'},
+  {id:'nrf52840', nama:'nRF52840 (XIAO, Feather)',    koneksi:['ble','usb'],        catatan:'BLE dan USB.'},
+  {id:'particle', nama:'Particle Photon 2 / Argon',   koneksi:['wifi','ble','usb'], catatan:'WiFi, BLE, dan USB.'},
+  {id:'uno_r3',   nama:'Arduino Uno R3 / Leonardo / Nano Every', koneksi:['usb'], catatan:'USB saja.'},
+  {id:'mega',     nama:'Arduino Mega 2560',           koneksi:['usb'],              catatan:'USB saja.'},
+  {id:'teensy',   nama:'Teensy 4.x',                  koneksi:['usb'],              catatan:'USB serial, sangat cepat.'},
+  {id:'stm32nucleo', nama:'STM32 Nucleo',             koneksi:['usb'],              catatan:'USB lewat ST-Link Virtual COM Port.'},
+  {id:'bluepill', nama:'STM32 Blue Pill',             koneksi:['usb'],              catatan:'USB serial, perlu firmware USB CDC atau adapter.'},
+  {id:'lainnya',  nama:'Mikrokontroler lain',         koneksi:['wifi','ble','usb'], catatan:'Board yang tidak ada di daftar. Isi namanya sendiri dan pilih koneksinya.'}
+];
+
+const KONEKSI = {
+  wifi:{nama:'WiFi', ikon:'📶', info:'Board dan HP/laptop harus berada di WiFi yang sama. Browser sering memblokir halaman https yang menghubungi IP lokal. Kalau gagal, simpan file HTML lalu buka langsung dari perangkat.'},
+  ble: {nama:'Bluetooth BLE', ikon:'🔵', info:'Chrome atau Edge di Windows, Android, Mac, dan Linux. Tidak bisa di iPhone atau iPad. Sekali pilih perangkat, sambung ulang tidak perlu memilih lagi.'},
+  usb: {nama:'USB / OTG', ikon:'🔌', info:'Chrome atau Edge di Windows, Mac, Linux, atau ChromeOS dengan kabel data langsung ke board. HP Android dan iPhone belum didukung browser untuk jalur USB.'}
+};
+
+// ---------- Data komponen ----------
+// ui: bentuk kontrol di layar. a: aksi, tiap aksi mengubah input jadi satu baris perintah.
+// Sensor (ui:'baca') mengirim balik baris "DATA <nomor> <nilai>" yang ditampilkan di layar.
+const TIPE = {
+  // Output
+  servo:   {nama:'Servo', ikon:'🦾', warna:'#f97316', ui:'slider', min:0, max:180, def:90,
+            a:{SET:(n,v)=>`SERVO ${n} ${v}`}},
+  relay:   {nama:'Relay (lampu, pompa, kipas)', ikon:'⚡', warna:'#ef4444', ui:'onoff',
+            a:{ON:n=>`RELAY ${n} ON`, OFF:n=>`RELAY ${n} OFF`}},
+  led:     {nama:'LED (PWM, kecerahan)', ikon:'💡', warna:'#eab308', ui:'slider', min:0, max:255, def:0,
+            a:{SET:(n,v)=>`LED ${n} ${v}`}},
+  motor:   {nama:'Motor DC', ikon:'⚙️', warna:'#ec4899', ui:'slider', min:-255, max:255, def:0,
+            a:{SET:(n,v)=>`MOTOR ${n} ${v}`}},
+  stepper: {nama:'Stepper', ikon:'🌀', warna:'#8b5cf6', ui:'stepper',
+            a:{STEP:(n,v)=>`STEP ${n} ${v}`}},
+  buzzer:  {nama:'Buzzer', ikon:'🔊', warna:'#14b8a6', ui:'beep',
+            a:{BEEP:(n,f,ms)=>`BUZZER ${n} ${f} ${ms}`}},
+  oled:    {nama:'OLED (SSD1306, SH1106)', ikon:'🖥️', warna:'#0ea5e9', ui:'teks',
+            a:{TEXT:(n,v)=>`OLED ${n} TEXT ${v}`, CLEAR:n=>`OLED ${n} CLEAR`}},
+  tft:     {nama:'TFT warna (ST7735, ILI9341)', ikon:'🎨', warna:'#d946ef', ui:'tft',
+            a:{TEXT:(n,v)=>`TFT ${n} TEXT ${v}`, FILL:(n,v)=>`TFT ${n} FILL ${v}`}},
+  lcd:     {nama:'LCD 16x2 / 20x4 (I2C)', ikon:'📟', warna:'#22c55e', ui:'lcd',
+            a:{LINE:(n,b,t)=>`LCD ${n} LINE ${b} ${t}`, CLEAR:n=>`LCD ${n} CLEAR`}},
+  rgb:     {nama:'RGB LED / NeoPixel', ikon:'🌈', warna:'#f43f5e', ui:'warna',
+            a:{SET:(n,v)=>`RGB ${n} ${v}`}},
+  // Sensor (membaca nilai)
+  dht:     {nama:'Sensor suhu & kelembapan (DHT)', ikon:'🌡️', warna:'#fb923c', ui:'baca',
+            a:{READ:n=>`READ ${n}`}},
+  ultra:   {nama:'Sensor jarak (ultrasonik HC-SR04)', ikon:'📏', warna:'#06b6d4', ui:'baca',
+            a:{READ:n=>`READ ${n}`}},
+  ldr:     {nama:'Sensor cahaya (LDR)', ikon:'🌞', warna:'#facc15', ui:'baca',
+            a:{READ:n=>`READ ${n}`}},
+  pot:     {nama:'Potensiometer (analog)', ikon:'🎚️', warna:'#84cc16', ui:'baca',
+            a:{READ:n=>`READ ${n}`}},
+  tombol:  {nama:'Tombol / saklar', ikon:'🔘', warna:'#a3e635', ui:'baca',
+            a:{READ:n=>`READ ${n}`}},
+  pir:     {nama:'Sensor gerak (PIR)', ikon:'🚶', warna:'#60a5fa', ui:'baca',
+            a:{READ:n=>`READ ${n}`}},
+  // Lainnya
+  bebas:   {nama:'Perintah lain', ikon:'🧩', warna:'#64748b', ui:'bebas',
+            a:{RAW:(n,v)=>v}}
+};
+
+const GRUP = [
+  ['Output', ['servo','relay','led','motor','stepper','buzzer','oled','tft','lcd','rgb']],
+  ['Sensor', ['dht','ultra','ldr','pot','tombol','pir']],
+  ['Lainnya', ['bebas']]
+];
+
+const NUS_S  = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+// ---------- Deteksi perangkat dan browser ----------
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(ua);
+const isWin = /Windows/.test(ua);
+const isMac = !isIOS && /Macintosh/.test(ua);
+const NAMA_PERANGKAT = isIOS ? 'iPhone/iPad' : isAndroid ? 'Android' : isWin ? 'Windows' : isMac ? 'Mac' : 'perangkat ini';
+
+function dukungan(k){
+  if (k === 'wifi') return {ok:true};
+  if (k === 'usb' && (isAndroid || isIOS)) return {ok:false, alasan:'Browser di HP belum mendukung USB. Pakai Bluetooth atau WiFi.'};
+  const ada = k === 'ble' ? !!navigator.bluetooth : !!navigator.serial;
+  if (ada) return {ok:true};
+  return {ok:false, alasan: isIOS
+    ? 'Tidak didukung di iPhone atau iPad. Pakai WiFi.'
+    : 'Browser ini tidak mendukung. Pakai Chrome atau Edge.'};
+}
+
+document.getElementById('banner').innerHTML =
+  '📱 <b>' + NAMA_PERANGKAT + '</b> · Bluetooth ' + (navigator.bluetooth ? '✅' : '❌') +
+  ' · USB ' + (navigator.serial ? '✅' : '❌') + ' · WiFi ✅';
+
+// ---------- State ----------
+let devices = [];
+let mcuDipilih = null;
+let pilihKoneksi = null;
+let aktif = null;
+let seq = 0;
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function val(id){ return document.getElementById(id).value.trim(); }
+
+// ---------- Navigasi ----------
+function show(s){
+  ['pilih','koneksi','daftar','kontrol'].forEach(x => document.getElementById('s-'+x).hidden = (x !== s));
+  if (s === 'pilih') renderPilih();
+  if (s === 'koneksi') renderKoneksi();
+  if (s === 'daftar') renderDaftar();
+  if (s === 'kontrol') renderKontrol();
+  window.scrollTo(0, 0);
+}
+
+// ---------- Layar 1 ----------
+const WARNA_MCU = ['#ff6a88','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899'];
+function renderPilih(){
+  const q = val('cari').toLowerCase();
+  const list = MCU.filter(m => m.nama.toLowerCase().includes(q));
+  document.getElementById('daftar-mcu').innerHTML = list.length ? list.map((m, i) => `
+    <button class="kartu" style="--c:${WARNA_MCU[i % WARNA_MCU.length]}" onclick="pilihMcu('${m.id}')">
+      <b>${esc(m.nama)}</b>
+      <span class="tag">${m.koneksi.map(k => KONEKSI[k].ikon + ' ' + KONEKSI[k].nama).join(' · ')}</span>
+      <span class="small">${esc(m.catatan)}</span>
+    </button>`).join('') : '<p class="small">Tidak ada yang cocok. Pilih "Mikrokontroler lain" lalu isi namanya.</p>';
+  document.getElementById('btn-ke-daftar').hidden = devices.length === 0;
+}
+
+function pilihMcu(id){
+  mcuDipilih = id;
+  pilihKoneksi = null;
+  show('koneksi');
+}
+
+// ---------- Layar 2 ----------
+function renderKoneksi(){
+  const m = MCU.find(x => x.id === mcuDipilih);
+  document.getElementById('k-judul').textContent = m.nama;
+  document.getElementById('form-nama').hidden = m.id !== 'lainnya';
+  document.getElementById('pilihan-koneksi').innerHTML = m.koneksi.map(k => {
+    const d = dukungan(k);
+    const on = pilihKoneksi === k ? ' on' : '';
+    const mati = d.ok ? '' : ' disabled';
+    const click = d.ok ? `onclick="pilihKonek('${k}')"` : '';
+    return `<button class="opsi${on}" ${click} ${mati}>
+      <b>${KONEKSI[k].ikon} ${KONEKSI[k].nama}</b>
+      <span class="small">${d.ok ? esc(KONEKSI[k].info) : esc(d.alasan)}</span>
+    </button>`;
+  }).join('');
+  document.getElementById('form-ip').hidden = pilihKoneksi !== 'wifi';
+  document.getElementById('btn-hubung').disabled = !pilihKoneksi;
+  if (!pilihKoneksi) info('');
+}
+
+function pilihKonek(k){
+  pilihKoneksi = k;
+  renderKoneksi();
+}
+
+function info(t){ document.getElementById('info-koneksi').textContent = t; }
+
+async function hubungkanBaru(){
+  const m = MCU.find(x => x.id === mcuDipilih);
+  const nama = m.id === 'lainnya' ? (val('nama-board') || 'Mikrokontroler lain') : m.nama;
+  const dev = {id:Date.now(), mcu:nama, mode:pilihKoneksi, ip:'', conn:null, status:'Belum terhubung', log:[], komp:[], buf:''};
+  if (dev.mode === 'wifi'){
+    dev.ip = val('ip');
+    if (!dev.ip) return info('Isi IP dulu.');
+  }
+  info('Menghubungkan...');
+  document.getElementById('btn-hubung').disabled = true;
+  const ok = await hubungkan(dev);
+  document.getElementById('btn-hubung').disabled = false;
+  if (!ok) return info(dev.status);
+  devices.push(dev);
+  aktif = dev;
+  show('kontrol');
+}
+
+// ---------- Koneksi ----------
+// Semua jalur masuk diproses lewat potong(): WiFi (isi respons), BLE (notify), USB (baca port).
+function potong(dev, chunk){
+  dev.buf = (dev.buf || '') + chunk;
+  let i;
+  while ((i = dev.buf.indexOf('\n')) >= 0){
+    const line = dev.buf.slice(0, i);
+    dev.buf = dev.buf.slice(i + 1);
+    masuk(dev, line);
+  }
+}
+
+function masuk(dev, line){
+  line = line.trim();
+  if (!line) return;
+  if (line.startsWith('DATA ')){
+    const p = line.split(' ');
+    const nomor = p[1];
+    const nilai = p.slice(2).join(' ');
+    const k = dev.komp.find(x => String(x.nomor) === nomor);
+    if (k){
+      k.nilaiBaca = nilai;
+      const el = document.getElementById('sv-' + k.id);
+      if (el) el.textContent = nilai;
+    }
+  }
+  logDev(dev, '< ' + line);
+}
+
+async function hubungkan(dev){
+  try{
+    if (dev.mode === 'wifi'){
+      const base = 'http://' + dev.ip;
+      const ctl = new AbortController();
+      const to = setTimeout(() => ctl.abort(), 4000);
+      let r;
+      try { r = await fetch(base + '/ping', {cache:'no-store', signal: ctl.signal}); }
+      catch(e){ throw new Error(location.protocol === 'https:' ? 'WiFi diblokir browser (https ke IP lokal). Simpan HTML lalu buka dari file.' : 'ESP tidak ditemukan di IP itu. Cek IP dan pastikan WiFi-nya sama.'); }
+      finally { clearTimeout(to); }
+      if (!r.ok) throw new Error('ESP tidak merespons');
+      dev.conn = {
+        kirim: async t => {
+          const res = await fetch(base + '/cmd?c=' + encodeURIComponent(t), {cache:'no-store'});
+          potong(dev, (await res.text()) + '\n');
+        },
+        putus: () => {}
+      };
+    }
+    else if (dev.mode === 'ble'){
+      const d = dev.bleDev || await navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:[NUS_S]});
+      dev.bleDev = d;
+      d.ongattserverdisconnected = () => {
+        dev.conn = null; dev.status = 'Terputus';
+        logDev(dev, 'Bluetooth terputus');
+        refreshLayar();
+      };
+      const server = await d.gatt.connect();
+      const svc = await server.getPrimaryService(NUS_S);
+      const rx = await svc.getCharacteristic(NUS_RX);
+      const tx = await svc.getCharacteristic(NUS_TX);
+      await tx.startNotifications();
+      tx.addEventListener('characteristicvaluechanged', e => potong(dev, dec.decode(e.target.value)));
+      dev.conn = {
+        kirim: async t => {
+          const data = enc.encode(t);
+          for (let i = 0; i < data.length; i += 20){
+            const part = data.slice(i, i + 20);
+            if (rx.properties.writeWithoutResponse) await rx.writeValueWithoutResponse(part);
+            else await rx.writeValue(part);
+          }
+        },
+        putus: () => d.gatt.disconnect()
+      };
+    }
+    else {
+      const port = await navigator.serial.requestPort();
+      await port.open({baudRate:115200});
+      const w = port.writable.getWriter();
+      const reader = port.readable.getReader();
+      dev.reader = reader;
+      (async () => {
+        try{
+          while (true){
+            const {value, done} = await reader.read();
+            if (done) break;
+            potong(dev, dec.decode(value));
+          }
+        } catch(e){ /* port ditutup */ }
+        finally { try { reader.releaseLock(); } catch(e){} }
+      })();
+      dev.conn = {
+        kirim: async t => { await w.write(enc.encode(t)); },
+        putus: async () => {
+          try { await reader.cancel(); } catch(e){}
+          try { w.releaseLock(); } catch(e){}
+          await port.close();
+        }
+      };
+    }
+    dev.status = 'Terhubung';
+    logDev(dev, 'Terhubung via ' + KONEKSI[dev.mode].nama);
+    return true;
+  } catch(e){
+    dev.status = 'Gagal: ' + e.message;
+    return false;
+  }
+}
+
+async function putusDev(dev){
+  stopSemuaAuto(dev);
+  try { if (dev.conn) await dev.conn.putus(); } catch(e){}
+  dev.conn = null;
+  dev.status = 'Belum terhubung';
+  logDev(dev, 'Koneksi diputus');
+}
+
+async function hubungUlang(id){
+  const dev = devices.find(d => d.id === id);
+  if (!dev) return;
+  dev.status = 'Menghubungkan...';
+  renderDaftar();
+  await hubungkan(dev);
+  renderDaftar();
+  if (aktif === dev) renderKontrol();
+}
+
+function hapusDev(id){
+  const dev = devices.find(d => d.id === id);
+  if (dev) putusDev(dev);
+  devices = devices.filter(d => d.id !== id);
+  if (aktif && aktif.id === id) aktif = null;
+  renderDaftar();
+}
+
+function logDev(dev, t){
+  dev.log.push(t);
+  if (dev.log.length > 200) dev.log.shift();
+  if (aktif === dev) renderLog();
+}
+
+async function kirimKe(dev, t, diam){
+  if (!dev.conn){ if (!diam) logDev(dev, 'Belum terhubung'); return; }
+  try{
+    await dev.conn.kirim(t + '\n');
+    if (!diam) logDev(dev, '> ' + t);
+  } catch(e){
+    logDev(dev, 'ERROR: ' + e.message);
+  }
+}
+
+// ---------- Layar 3 ----------
+function renderDaftar(){
+  document.getElementById('list-dev').innerHTML = devices.length ? devices.map(d => `
+    <div class="kartu-dev">
+      <b>${esc(d.mcu)}</b>
+      <span class="tag">${KONEKSI[d.mode].ikon} ${KONEKSI[d.mode].nama} · ${d.komp.length} komponen</span>
+      <span class="small">${esc(d.status)}</span>
+      <div class="row">
+        <button class="primary" onclick="bukaKontrol(${d.id})" ${d.conn ? '' : 'disabled'}>Buka</button>
+        <button onclick="hubungUlang(${d.id})" ${d.conn ? 'disabled' : ''}>Hubungkan</button>
+        <button onclick="hapusDev(${d.id})">Hapus</button>
+      </div>
+    </div>`).join('') : '<p class="small">Belum ada perangkat. Tambah dulu dari menu awal.</p>';
+}
+
+function bukaKontrol(id){
+  aktif = devices.find(d => d.id === id);
+  show('kontrol');
+}
+
+// ---------- Layar 4: kontrol ----------
+function renderKontrol(){
+  if (!aktif){ show('daftar'); return; }
+  document.getElementById('c-judul').textContent = aktif.mcu;
+  document.getElementById('c-status').textContent = KONEKSI[aktif.mode].ikon + ' ' + KONEKSI[aktif.mode].nama + ' · ' + aktif.status;
+  document.getElementById('c-tambah').innerHTML = GRUP.map(([judul, keys]) =>
+    `<div style="grid-column:1/-1;font-size:13px;font-weight:700;color:var(--mut);margin-top:4px">${judul}</div>` +
+    keys.map(key => `<button class="chip-tambah" style="--c:${TIPE[key].warna}" onclick="tambahKomp('${key}')">${TIPE[key].ikon} ${esc(TIPE[key].nama)}</button>`).join('')
+  ).join('');
+  document.getElementById('c-komp').innerHTML = aktif.komp.length
+    ? aktif.komp.map(uiKomp).join('')
+    : '<p class="small" style="text-align:center">Belum ada komponen. Pilih di atas untuk menambahkannya ✨</p>';
+  renderLog();
+}
+
+function renderLog(){
+  if (!aktif) return;
+  const el = document.getElementById('c-log');
+  el.textContent = aktif.log.join('\n');
+  el.scrollTop = el.scrollHeight;
+}
+
+function refreshLayar(){
+  if (!document.getElementById('s-daftar').hidden) renderDaftar();
+  if (!document.getElementById('s-kontrol').hidden && aktif) renderKontrol();
+}
+
+// Nomor komponen unik per perangkat (dipakai firmware untuk membedakan)
+function tambahKomp(tipe){
+  if (!aktif) return;
+  const nomor = aktif.komp.reduce((m, k) => Math.max(m, k.nomor), 0) + 1;
+  aktif.komp.push({id:'k' + (++seq), tipe, nomor});
+  renderKontrol();
+}
+
+function hapusKomp(kid){
+  if (!aktif) return;
+  const k = aktif.komp.find(x => x.id === kid);
+  if (k && k.timer2) clearInterval(k.timer2);
+  aktif.komp = aktif.komp.filter(x => x.id !== kid);
+  renderKontrol();
+}
+
+function stopSemuaAuto(dev){
+  dev.komp.forEach(k => { if (k.timer2){ clearInterval(k.timer2); k.timer2 = null; } });
+}
+
+function uiKomp(k){
+  const t = TIPE[k.tipe];
+  const id = k.id;
+  let isi = '';
+  switch (t.ui){
+    case 'slider':
+      isi = `<div class="big" id="big-${id}">${k.nilai ?? t.def}</div>
+             <input type="range" min="${t.min}" max="${t.max}" value="${k.nilai ?? t.def}" oninput="slider('${id}',this.value)">`;
+      break;
+    case 'onoff':
+      isi = `<div class="row"><button class="primary" onclick="aksi('${id}','ON')">ON</button><button onclick="aksi('${id}','OFF')">OFF</button></div>`;
+      break;
+    case 'stepper':
+      isi = `<div class="row"><input type="text" id="in-${id}" value="200" placeholder="Langkah (negatif = mundur)"><button class="primary" onclick="aksi('${id}','STEP',val('in-${id}'))">Jalankan</button></div>`;
+      break;
+    case 'beep':
+      isi = `<div class="row"><input type="text" id="fq-${id}" value="1000" placeholder="Hz"><input type="text" id="ms-${id}" value="300" placeholder="ms"><button class="primary" onclick="aksi('${id}','BEEP',val('fq-${id}'),val('ms-${id}'))">Bunyikan 🔊</button></div>`;
+      break;
+    case 'teks':
+      isi = `<div class="row"><input type="text" id="in-${id}" placeholder="Teks"><button class="primary" onclick="aksi('${id}','TEXT',val('in-${id}'))">Kirim</button><button onclick="aksi('${id}','CLEAR')">Hapus</button></div>`;
+      break;
+    case 'tft':
+      isi = `<div class="row"><input type="text" id="in-${id}" placeholder="Teks"><button class="primary" onclick="aksi('${id}','TEXT',val('in-${id}'))">Tulis</button></div>
+             <div class="row"><input type="color" id="wr-${id}" value="#000000"><button onclick="aksi('${id}','FILL',val('wr-${id}'))">Isi latar</button></div>`;
+      break;
+    case 'lcd':
+      isi = `<div class="row"><input type="text" id="ln-${id}" placeholder="Baris 0-3" style="max-width:120px"><input type="text" id="in-${id}" placeholder="Teks"></div>
+             <div class="row"><button class="primary" onclick="aksi('${id}','LINE',val('ln-${id}'),val('in-${id}'))">Tulis baris</button><button onclick="aksi('${id}','CLEAR')">Hapus</button></div>`;
+      break;
+    case 'warna':
+      isi = `<div class="row"><input type="color" id="wr-${id}" value="#ff0000"><button class="primary" onclick="aksi('${id}','SET',val('wr-${id}'))">Terapkan</button></div>`;
+      break;
+    case 'baca':
+      isi = `<div class="nilai" id="sv-${id}">${esc(k.nilaiBaca ?? '—')}</div>
+             <div class="row"><button class="primary" onclick="aksi('${id}','READ')">Baca sekarang</button>
+             <button id="auto-${id}" onclick="autoBaca('${id}')">${k.timer2 ? '⏸ Auto: nyala' : '▶ Auto: mati'}</button></div>`;
+      break;
+    case 'bebas':
+      isi = `<div class="row"><input type="text" id="in-${id}" placeholder="Perintah"><button class="primary" onclick="aksi('${id}','RAW',val('in-${id}'))">Kirim</button></div>`;
+      break;
+  }
+  return `<div class="card warna" style="--c:${t.warna}">
+    <div class="row ujung" style="margin-top:0">
+      <b>${t.ikon} ${esc(t.nama)} #${k.nomor}</b>
+      <button class="kecil" onclick="hapusKomp('${id}')">🗑️ Hapus</button>
+    </div>
+    ${isi}
+  </div>`;
+}
+
+// Kirim satu aksi ke komponen tertentu
+function aksi(kid, sub, ...v){
+  if (!aktif) return;
+  const k = aktif.komp.find(x => x.id === kid);
+  if (!k) return;
+  const f = TIPE[k.tipe].a[sub];
+  kirimKe(aktif, f(k.nomor, ...v));
+}
+
+// Auto baca sensor setiap 1 detik (tanpa mencatat setiap pembacaan di log)
+function autoBaca(kid){
+  if (!aktif) return;
+  const k = aktif.komp.find(x => x.id === kid);
+  if (!k) return;
+  if (k.timer2){
+    clearInterval(k.timer2);
+    k.timer2 = null;
+  } else {
+    k.timer2 = setInterval(() => {
+      if (aktif && aktif.conn) kirimKe(aktif, TIPE[k.tipe].a.READ(k.nomor), true);
+    }, 1000);
+  }
+  renderKontrol();
+}
+
+// Slider dengan throttle supaya tidak membanjiri koneksi
+function slider(kid, v){
+  if (!aktif) return;
+  const k = aktif.komp.find(x => x.id === kid);
+  if (!k) return;
+  k.nilai = +v;
+  document.getElementById('big-' + kid).textContent = v;
+  clearTimeout(k.tm);
+  const now = Date.now();
+  if (now - (k.last || 0) > 80){
+    k.last = now;
+    aksi(kid, 'SET', v);
+  } else {
+    k.tm = setTimeout(() => { k.last = Date.now(); aksi(kid, 'SET', v); }, 80);
+  }
+}
+
+function kirimBebas(){
+  if (!aktif) return;
+  const el = document.getElementById('cmd');
+  const t = el.value.trim();
+  if (!t) return;
+  kirimKe(aktif, t);
+  el.value = '';
+}
+
+// ---------- Awal ----------
+show('pilih');
+</script>
+</body>
+</html>
